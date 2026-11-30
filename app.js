@@ -1067,13 +1067,26 @@ if (state.publishedResult) {
       const leaderboard =
         await window.ECONIGHT_LIVE.getLeaderboard();
 
-      state.rankings = leaderboard.map(r => ({
-        rank: Number(r.rank),
-        name: r.name,
-        rate: Number(r.rate),
-        assets: Number(r.assets),
-        mine: r.name === account.name
-      }));
+      
+state.rankings = leaderboard.map(r => ({
+  rank: Number(r.rank),
+  name: r.name,
+
+  // 공식 대회 정산 결과
+  rate: Number(r.rate),
+  assets: Number(r.assets),
+
+  // 정산 전 실제 투자 결과
+  originalRate: Number(r.original_rate),
+  originalAssets: Number(r.original_assets),
+
+  // 가상 정산금
+  settlementAdjustment:
+    Number(r.settlement_adjustment),
+
+  mine: r.name === account.name
+}));
+
 
       state.page = 'final';
 
