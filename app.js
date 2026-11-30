@@ -213,7 +213,7 @@ function intro() {
 function rules(){const instructions=[['00','현장 뉴스 브리핑','라운드 시작 전 앞쪽 대형 화면에서 회장님의 경제 뉴스 브리핑을 들어주세요.'],['01','뉴스 확인','기사와 사진을 보고 직접 투자 방향을 판단하세요.'],['02','주식 거래','초기 현금 100만 원으로 8개 기업을 1주씩 사고팔 수 있습니다.'],['03','마감 후 추첨','마감 후 뉴스 결과를 무작위로 결정합니다.'],['04','주가 발표','뉴스 결말과 8개 기업의 실제 등락률을 함께 확인합니다.'],['05','최종 순위','4라운드 후 남은 현금 + 주식 평가액의 수익률로 경쟁합니다.']];return page(`${brand('대기실 ①')}<h1 class="title">${esc(state.name)}님,<br>대회 규칙을 확인해요</h1><p class="sub">경험이 없어도 뉴스를 읽고 직접 매매할 수 있어요.</p><div class="gap24"></div><div class="grid2"><div class="softcard"><div class="label">초기 투자금</div><div class="big blue">100만원</div></div><div class="softcard"><div class="label">진행 라운드</div><div class="big">4라운드</div></div></div><h2 class="section">대회 진행 방식</h2><div class="card">${instructions.map(a=>`<div class="flex" style="align-items:flex-start;margin:14px 0"><span class="stepdot">${a[0]}</span><div><b>${a[1]}</b><div class="sub">${a[2]}</div></div></div>`).join('')}</div><h2 class="section">주요 규칙</h2>
 <div class="notice">
   • 초기 투자금은 <b>1,000,000원</b>입니다.<br>
-  • 기업별 주가 변동률은 <b>매 라운드 -50% ~ +50%</b>입니다.<br>
+  • 기업별 주가 변동률은 <b>매 라운드 -30% ~ +50%</b>입니다.<br>
   • 1·3·4라운드에서는 같은 산업의 두 기업이 같은 방향으로 움직입니다.<br>
   • 2라운드에서는 8개 기업 중 <b>2개 기업이 무작위로 선정되어 주가가 하락</b>합니다.<br>
   • 결과는 거래 마감 후 무작위로 결정됩니다.<br>
@@ -714,7 +714,7 @@ function result() {
     <p class="muted-mini" style="margin:16px 0">
       본 대회는 가상 경제 시나리오입니다.
       주가 변동률은 직전 라운드 대비
-      −50%~+50% 범위에서 결정됩니다.
+      −30%~+50% 범위에서 결정됩니다.
       현재 순위는 최종 발표 후 공개됩니다.
     </p>
   `, footer(
