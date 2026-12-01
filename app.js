@@ -1056,13 +1056,16 @@ if (state.publishedResult) {
       }
     }
 
-    state.orders = account.trades.map(t => ({
-      type: t.side === 'BUY' ? 'buy' : 'sell',
-      name: STOCKS[t.stock_index].name,
-      round: t.round_no,
-      price: t.price,
-      qty: t.quantity
-    })).reverse();
+   
+state.orders = account.trades.map(t => ({
+  id: Number(t.id),
+  type: t.side === 'BUY' ? 'buy' : 'sell',
+  name: STOCKS[t.stock_index].name,
+  round: t.round_no,
+  price: t.price,
+  qty: t.quantity
+})).reverse();
+
 
  
     // 대회 종료 시 실제 참가자 순위 불러오기
