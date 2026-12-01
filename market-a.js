@@ -468,26 +468,58 @@
     `).join('');
 
     // 최근 주문 내역
-    const orderRows = recent.map(o => `
-      <div class="ei-a-row">
-        <div>
-          <span class="ei-a-tag ${
-            o.type === 'sell' ? 'sell' : ''
-          }">
-            ${o.type === 'buy' ? '매수' : '매도'}
-          </span>
+    
+const orderRows = recent.map(o => `
+  <div class="ei-a-row">
+    <div>
+      <span class="ei-a-tag ${
+        o.type === 'sell' ? 'sell' : ''
+      }">
+        ${o.type === 'buy' ? '매수' : '매도'}
+      </span>
 
-          <b>${esc(o.name)}</b>
+      <b>${esc(o.name)}</b>
 
-          <div class="ei-a-small">
-            ${o.round}라운드 · ${o.qty}주
-            · 1주 ${won(o.price)}
-          </div>
-        </div>
-
-        <b>${won(o.price * o.qty)}</b>
+      <div class="ei-a-small">
+        ${o.round}라운드 · ${o.qty}주
+        · 1주 ${won(o.price)}
       </div>
-    `).join('');
+    </div>
+
+    <div style="
+      display:flex;
+      align-items:center;
+      gap:12px;
+    ">
+      <b>${won(o.price * o.qty)}</b>
+
+      ${
+        state.phase === 'TRADING' &&
+        o.round === state.round &&
+        Number.isInteger(o.id)
+        ? `
+          <button
+            type="button"
+            class="ei-delete-order"
+            data-ei-delete-trade="${o.id}"
+            aria-label="${esc(o.name)} 주문 삭제"
+            title="주문 삭제"
+            style="
+              border:0;
+              background:transparent;
+              color:#7d8797;
+              font-size:20px;
+              cursor:pointer;
+              padding:7px;
+              touch-action:manipulation;
+            "
+          >🗑</button>
+        `
+        : ''
+      }
+    </div>
+  </div>
+`).join('');
 
     // 8개 기업별 주문창
     const rows = STOCKS
