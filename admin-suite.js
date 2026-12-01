@@ -95,17 +95,58 @@
       ]);
       $('ei-participants').innerHTML=table(['참가자','접속','현금','평가자산','등록일시','관리'],rows);
     }
+    
     if(tab==='trades'){
       const filter=$('ei-trade-filter').value;
-      const trs=trades.filter(t=>filter==='ALL'||String(t.round_no)===filter);
-      const byID=Object.fromEntries(participants.map(p=>[p.user_id,p.display_name]));
-      $('ei-trade-table').innerHTML=table(['시각/번호','이름','라운드','종목','구분','수량','체결가'],trs.slice(0,500).map(t=>[
-        safe(t.created_at?fmt(t.created_at):'#'+t.id),safe(byID[t.user_id]||'탈퇴'),safe(t.round_no),safe(S[t.stock_index]||t.stock_index),
-        t.side==='BUY'?'<span class="ei-good">매수</span>':'<span class="ei-bad">매도</span>',safe(t.quantity),money(t.price)]));
-      const volume=Array.from({length:8},(_,i)=>({name:S[i],qty:trades.filter(t=>t.stock_index===i).reduce((sum,t)=>sum+Number(t.quantity),0)}));
-      $('ei-volumes').innerHTML=volume.map(v=>'<div class="ei-kpi"><small>'+safe(v.name)+'</small><b>'+v.qty.toLocaleString()+'주</b></div>').join('');
-      $('ei-trade-total').textContent='총 '+total+'건 · 최근 최대 1500건 조회';
+
+      // 삭제된 주문과 유효한 주문 구분
+      const validTrades=trades.filter(t=>!t.cancelled_at);
+
+      const trs=trades.filter(t=>
+        filter==='ALL'||String(t.round_no)===filter
+      );
+
+      const byID=Object.fromEntries(
+        participants.map(p=>[p.user_id,p.display_name])
+      );
+
+      $('ei-trade-table').innerHTML=table(
+        ['시각/번호','이름','라운드','종목','구분','수량','체결가','상태'],
+        trs.slice(0,500).map(t=>[
+          safe(t.created_at?fmt(t.created_at):'#'+t.id),
+          safe(byID[t.user_id]||'탈퇴'),
+          safe(t.round_no),
+          safe(S[t.stock_index]||t.stock_index),
+          t.side==='BUY'
+            ? '<span class="ei-good">매수</span>'
+            : '<span class="ei-bad">매도</span>',
+          safe(t.quantity),
+          money(t.price),
+          t.cancelled_at
+            ? '<span class="ei-bad">삭제됨</span>'
+            : '<span class="ei-good">유효</span>'
+        ])
+      );
+
+      // 실제 거래량에는 삭제된 주문 제외
+      const volume=Array.from({length:8},(_,i)=>({
+        name:S[i],
+        qty:validTrades
+          .filter(t=>t.stock_index===i)
+          .reduce((sum,t)=>sum+Number(t.quantity),0)
+      }));
+
+      $('ei-volumes').innerHTML=volume.map(v=>
+        '<div class="ei-kpi"><small>'+
+        safe(v.name)+'</small><b>'+
+        v.qty.toLocaleString()+'주</b></div>'
+      ).join('');
+
+      $('ei-trade-total').textContent=
+        '유효 '+validTrades.length+'건 · 삭제 '+
+        (trades.length-validTrades.length)+'건';
     }
+
     if(tab==='ranking'){
       const finished=game.phase==='FINISHED';
       const standings=rankRows();
