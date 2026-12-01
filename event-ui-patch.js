@@ -165,15 +165,30 @@ function changeQty(i, value) {
       if (oldQty) {
         const field = document.createElement('input');
 
-        field.type = 'number';
-        field.inputMode = 'numeric';
-        field.min = '1';
-        field.max = String(maxOrder(i));
-        field.step = '1';
+        
+field.type = 'text';
+field.inputMode = 'numeric';
+field.min = '1';
+field.max = String(maxOrder(i));
+field.step = '1';
 
-        field.value = String(orderQuantities[i]);
-        field.className = 'ei-quantity-input';
-        field.dataset.eiQty = String(i);
+field.value = String(orderQuantities[i]);
+field.className = 'ei-quantity-input';
+field.dataset.eiQty = String(i);
+
+// 숫자 입력창을 확실하게 표시
+field.style.setProperty('display', 'block', 'important');
+field.style.setProperty('width', '48px', 'important');
+field.style.setProperty('min-width', '48px', 'important');
+field.style.setProperty('height', '32px', 'important');
+field.style.setProperty('background', '#ffffff', 'important');
+field.style.setProperty('color', '#172a49', 'important');
+field.style.setProperty('text-align', 'center', 'important');
+field.style.setProperty('font-size', '16px', 'important');
+field.style.setProperty('font-weight', '800', 'important');
+field.style.setProperty('opacity', '1', 'important');
+field.style.setProperty('visibility', 'visible', 'important');
+
 
         field.setAttribute(
           'aria-label',
