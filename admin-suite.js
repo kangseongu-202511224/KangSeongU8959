@@ -291,7 +291,35 @@ async function showDetail(id) {
     const assets=p=>Number(p.cash||0)+hs.filter(h=>h.user_id===p.user_id).reduce((a,h)=>a+Number(h.quantity)*(prices[h.stock_index]||0),0);
     const sorted=[...ps].sort((a,b)=>assets(b)-assets(a)||String(a.user_id).localeCompare(String(b.user_id)));
     downloadCSV('econight_rankings.csv',['순위','닉네임','총자산(원)','수익률(%)','현금(원)','참가자ID'],sorted.map((p,i)=>[i+1,p.display_name,assets(p),((assets(p)/1000000-1)*100).toFixed(4),p.cash,p.user_id]));
-    downloadCSV('econight_trades.csv',['거래ID','참가자','라운드','종목','매수매도','수량','가격(원)','거래일시'],ts.map(t=>[t.id,hBy[t.user_id]||'',t.round_no,S[t.stock_index]||t.stock_index,t.side,t.quantity,t.price,t.created_at||'']));
+    
+downloadCSV(
+  'econight_trades.csv',
+  [
+    '거래ID',
+    '참가자',
+    '라운드',
+    '종목',
+    '매수매도',
+    '수량',
+    '가격(원)',
+    '거래일시',
+    '거래상태',
+    '삭제일시'
+  ],
+  ts.map(t => [
+    t.id,
+    hBy[t.user_id] || '',
+    t.round_no,
+    S[t.stock_index] || t.stock_index,
+    t.side,
+    t.quantity,
+    t.price,
+    t.created_at || '',
+    t.cancelled_at ? '삭제됨' : '유효',
+    t.cancelled_at || ''
+  ])
+);
+
     downloadCSV('econight_holdings.csv',['참가자','종목','수량','현재가격(원)','평가금액(원)'],hs.map(h=>[hBy[h.user_id]||'',S[h.stock_index]||h.stock_index,h.quantity,prices[h.stock_index],h.quantity*prices[h.stock_index]]));
     toast('CSV 3개를 다운로드했습니다.');
   }
