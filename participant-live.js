@@ -125,6 +125,23 @@ window.ECONIGHT_LIVE = (() => {
     };
   }
 
+  // 개별 주문 삭제 및 실제 자산 복구
+  async function deleteOrder(tradeId) {
+    if (!Number.isSafeInteger(tradeId) || tradeId <= 0) {
+      throw new Error('올바른 주문 번호가 아닙니다.');
+    }
+
+    const { data, error } = await db.rpc(
+      'ei_delete_order',
+      { p_trade_id: tradeId }
+    );
+
+    if (error) throw error;
+
+    return data;
+  }
+
+
   // 실제 참가자 최종 순위 조회
   async function getLeaderboard() {
     const { data, error } = await db.rpc(
@@ -148,7 +165,9 @@ window.ECONIGHT_LIVE = (() => {
     getGame,
     getPreviousRoundChanges,
     placeOrder,
+    deleteOrder,
     getLeaderboard
+
   };
 
 
