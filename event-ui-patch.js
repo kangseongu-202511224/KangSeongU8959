@@ -459,6 +459,85 @@ field.style.setProperty('visibility', 'visible', 'important');
 
 
 
+  // 주문내역 휴지통 버튼 클릭
+  let deletingOrder = false;
+
+  document.addEventListener('click', async event => {
+    const button = event.target.closest(
+      '[data-ei-delete-trade]'
+    );
+
+    if (!button) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if (deletingOrder || submitting) return;
+
+    const tradeId = Number(
+      button.dataset.eiDeleteTrade
+    );
+
+    if (!Number.isSafeInteger(tradeId) || tradeId <= 0) {
+      toast('주문 번호를 확인할 수 없습니다.');
+      return;
+    }
+
+    // 실수로 삭제하지 않도록 한 번 더 확인
+    const confirmed = window.confirm(
+      '주문을 삭제하시겠습니까?\n\n' +
+      '삭제하면 해당 주문의 현금과 주식이 복구됩니다.'
+    );
+
+    if (!confirmed) return;
+
+    deletingOrder = true;
+    submitting = true;
+    button.disabled = true;
+
+    try {
+      // Supabase에서 실제 주문 되돌리기
+      await window.ECONIGHT_LIVE.deleteOrder(tradeId);
+
+      // 삭제 완료 후 최신 자산 및 주문내역 조회
+      const account =
+        await window.ECONIGHT_LIVE.getAccount();
+
+      state.cash = account.cash;
+
+      state.holdings = {};
+      for (const h of account.holdings) {
+        const stock = STOCKS[h.stock_index];
+        if (stock) {
+          state.holdings[stock.code] = h.quantity;
+        }
+      }
+
+      state.orders = account.trades.map(t => ({
+        id: Number(t.id),
+        type: t.side === 'BUY' ? 'buy' : 'sell',
+        name: STOCKS[t.stock_index].name,
+        round: t.round_no,
+        price: t.price,
+        qty: t.quantity
+      })).reverse();
+
+      persist();
+      render();
+
+      toast('주문내역이 삭제되고 자산이 복구됐습니다.');
+
+    } catch (error) {
+      toast('주문 삭제 실패: ' + error.message);
+
+    } finally {
+      submitting = false;
+      deletingOrder = false;
+      button.disabled = false;
+    }
+  }, true);
+
+
   // 모바일 확대 방지
   const viewport = document.querySelector(
     'meta[name="viewport"]'
