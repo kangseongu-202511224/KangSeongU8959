@@ -76,29 +76,41 @@
     );
   }
 
-  function changeQty(i, value) {
-    if (
-      !Number.isInteger(i) ||
-      i < 0 ||
-      i >= STOCKS.length
-    ) return;
 
-    const requested = Math.trunc(Number(value));
-    if (!Number.isFinite(requested)) return;
+function changeQty(i, value) {
+  if (
+    !Number.isInteger(i) ||
+    i < 0 ||
+    i >= STOCKS.length
+  ) return;
 
-    if (requested > maxBuy(i)) {
-      warnings[i] = warningText(i);
-    } else {
-      delete warnings[i];
-    }
+  const requested = Math.trunc(Number(value));
 
-    orderQuantities[i] = Math.max(
-      1,
-      Math.min(maxOrder(i), requested)
+  if (!Number.isFinite(requested)) return;
+
+  const qty = Math.max(
+    1,
+    Math.min(maxOrder(i), requested)
+  );
+
+  // 수량 데이터 변경
+  orderQuantities[i] = qty;
+
+  // 해당 종목의 숫자 입력창만 즉시 변경
+  const field = document.querySelector(
+    `.ei-quantity-input[data-ei-qty="${i}"]`
+  );
+
+  if (field) {
+    field.value = String(qty);
+
+    // 기존 입력창 검증 및 버튼 상태 갱신
+    field.dispatchEvent(
+      new Event('input', { bubbles: true })
     );
-
-    render();
   }
+}
+
 
   market = function enhancedMarket() {
     const template = document.createElement('template');
