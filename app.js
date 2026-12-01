@@ -374,13 +374,16 @@ async function inlineOrder(index, type) {
     }
 
     // 서버의 실제 거래 내역 적용
-    state.orders = account.trades.map(trade => ({
-      type: trade.side === 'BUY' ? 'buy' : 'sell',
-      name: STOCKS[trade.stock_index].name,
-      round: trade.round_no,
-      price: trade.price,
-      qty: trade.quantity
-    })).reverse();
+   
+state.orders = account.trades.map(trade => ({
+  id: Number(trade.id),
+  type: trade.side === 'BUY' ? 'buy' : 'sell',
+  name: STOCKS[trade.stock_index].name,
+  round: trade.round_no,
+  price: trade.price,
+  qty: trade.quantity
+})).reverse();
+
 
     orderQuantities[index] = 1;
 
