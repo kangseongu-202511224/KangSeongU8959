@@ -320,7 +320,8 @@ field.style.setProperty('visibility', 'visible', 'important');
     }
   }
 
-  // + / - 버튼
+
+  // + / - 버튼으로 수량 변경
   document.addEventListener('click', event => {
     const button = event.target.closest(
       '[data-action="ei-plus"],' +
@@ -333,12 +334,40 @@ field.style.setProperty('visibility', 'visible', 'important');
     event.stopImmediatePropagation();
 
     const i = Number(button.dataset.value);
+
+    if (!Number.isInteger(i) || i < 0 || i >= STOCKS.length) {
+      return;
+    }
+
+    // 클릭한 버튼과 같은 종목의 입력창 찾기
+    const controls = button.closest('.ei-a-qty');
+    const field = controls?.querySelector('.ei-quantity-input');
+
+    const current = Number.isFinite(Number(field?.value)) &&
+                    field?.value !== ''
+      ? Number(field.value)
+      : (orderQuantities[i] || 1);
+
     const delta = button.dataset.action === 'ei-plus'
       ? 1
       : -1;
 
-    changeQty(i, (orderQuantities[i] || 1) + delta);
+    const next = Math.max(
+      1,
+      Math.min(maxOrder(i), Math.trunc(current) + delta)
+    );
+
+    // 주문에 사용되는 실제 수량 갱신
+    orderQuantities[i] = next;
+
+    // 화면의 숫자를 즉시 변경
+    if (field) {
+      field.value = String(next);
+      updateQuantityField(field);
+    }
+
   }, true);
+
 
  
   // 키보드 입력 시 화면을 다시 그리지 않고 수량만 저장
